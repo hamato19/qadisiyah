@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شوفها في بيتك | نموذج واقع معزز</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4efe6;color:#2a241c;font-family:Tajawal,system-ui,sans-serif}
+main{max-width:520px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:16px}
+header{display:flex;justify-content:space-between;align-items:baseline}
+h1{font-size:22px;margin:0} header span{font-size:13px;color:#7b6e5c}
+model-viewer{width:100%;flex:1;min-height:340px;margin:12px 0;border-radius:24px;background:radial-gradient(circle at 50% 35%,#fff,#e6dccb)}
+.ar{position:absolute;left:14px;right:14px;bottom:14px;border:0;border-radius:999px;padding:14px;background:#2a241c;color:#fff;font:700 17px Tajawal,system-ui}
+.colors{display:flex;gap:10px;justify-content:center}
+.colors button{display:flex;align-items:center;gap:7px;border:1.5px solid transparent;border-radius:999px;padding:8px 13px;background:#fff;font:500 14px Tajawal,system-ui;color:inherit}
+.colors button.on{border-color:#2a241c}
+.colors i{width:20px;height:20px;border-radius:50%}
+dl{display:flex;justify-content:space-around;margin:16px 0;text-align:center}
+dt{font-size:12px;color:#7b6e5c} dd{margin:2px 0 0;font-weight:700}
+.wa{display:block;text-align:center;text-decoration:none;border-radius:999px;padding:14px;background:#1f9d55;color:#fff;font-weight:700}
+footer{text-align:center;font-size:12px;color:#7b6e5c;margin-top:12px;line-height:1.7}
+</style>
+</head>
+<body>
+<main>
+<header><h1>شوفها في بيتك 🛋️</h1><span>نموذج تجريبي</span></header>
+<model-viewer id="mv" src="sofa-beige.glb" alt="كنبة ثلاثة مقاعد" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="fixed" camera-controls auto-rotate shadow-intensity="1" camera-orbit="25deg 72deg auto" touch-action="pan-y">
+<button class="ar" slot="ar-button">📷 حطها في غرفتك</button>
+</model-viewer>
+<div class="colors">
+<button class="on" data-c="beige"><i style="background:#c9b79c"></i>بيج</button>
+<button data-c="green"><i style="background:#2f5d4a"></i>زيتي</button>
+<button data-c="gray"><i style="background:#55585e"></i>رمادي</button>
+</div>
+<dl><div><dt>العرض</dt><dd>220 سم</dd></div><div><dt>العمق</dt><dd>92 سم</dd></div><div><dt>المقاعد</dt><dd>3</dd></div></dl>
+<a class="wa" href="https://wa.me/966508928219?text=%D8%A3%D8%A8%D9%8A%20%D9%88%D8%A7%D9%82%D8%B9%20%D9%85%D8%B9%D8%B2%D8%B2%20%D9%84%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA%20%D9%85%D8%AD%D9%84%D9%8A">أبي هذا لمنتجات محلي</a>
+<footer>تصميم خدمات الإنترنت الشاملة<br>khadamatshamila.com · 0508928219</footer>
+</main>
+<script>
+const mv=document.getElementById('mv');
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
+ mv.src='sofa-'+b.dataset.c+'.glb';
+ document.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x==b));
+});
+</script>
+</body>
+</html>
