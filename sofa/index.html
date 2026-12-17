@@ -14,10 +14,13 @@ header{display:flex;justify-content:space-between;align-items:baseline}
 h1{font-size:22px;margin:0} header span{font-size:13px;color:#7b6e5c}
 model-viewer{width:100%;flex:1;min-height:340px;margin:12px 0;border-radius:24px;background:radial-gradient(circle at 50% 35%,#fff,#e6dccb)}
 .ar{position:absolute;left:14px;right:14px;bottom:14px;border:0;border-radius:999px;padding:14px;background:#2a241c;color:#fff;font:700 17px Tajawal,system-ui}
-.colors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.colors button{display:flex;flex-direction:column;align-items:center;gap:5px;border:1.5px solid transparent;border-radius:14px;padding:8px 3px;background:#fff;font:500 12px Tajawal,system-ui;color:inherit}
-.colors button.on{border-color:#2a241c}
-.colors i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
+.colors{background:#fff;border-radius:20px;padding:12px 14px}
+.cur{font-size:14px;color:#7b6e5c;text-align:center;margin-bottom:6px}.cur b{color:#2a241c}
+.row{display:grid;grid-template-columns:52px repeat(6,1fr);align-items:center;padding:5px 0}
+.row+.row{border-top:1px solid #f0eadf}
+.row span{font-size:12px;color:#7b6e5c}
+.colors button{justify-self:center;width:34px;height:34px;padding:0;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 1px #0002;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.colors button.on{box-shadow:0 0 0 2.5px #2a241c;transform:scale(1.1)}
 dl{display:flex;justify-content:space-around;margin:16px 0;text-align:center}
 dt{font-size:12px;color:#7b6e5c} dd{margin:2px 0 0;font-weight:700}
 .wa{display:block;text-align:center;text-decoration:none;border-radius:999px;padding:14px;background:#1f9d55;color:#fff;font-weight:700}
@@ -39,24 +42,11 @@ footer{text-align:center;font-size:12px;color:#7b6e5c;margin-top:12px;line-heigh
 <button class="ar" slot="ar-button">📷 حطها في غرفتك</button>
 </model-viewer></div>
 <button class="cam" id="cam">📷 جربها بكاميرا اللابتوب</button>
-<div class="colors">
-<button class="on" data-c="beige"><i style="background:#c9b79c"></i>بيج</button>
-<button data-c="white"><i style="background:#ebe8e1"></i>أبيض</button>
-<button data-c="cream"><i style="background:#e6d5ae"></i>سكري</button>
-<button data-c="gray"><i style="background:#55585e"></i>رمادي</button>
-<button data-c="silver"><i style="background:#a9abae"></i>رمادي فاتح</button>
-<button data-c="black"><i style="background:#1f1f21"></i>أسود</button>
-<button data-c="brown"><i style="background:#5b3a26"></i>بني</button>
-<button data-c="camel"><i style="background:#b07d46"></i>جملي</button>
-<button data-c="green"><i style="background:#2f5d4a"></i>زيتي</button>
-<button data-c="sage"><i style="background:#93a88a"></i>أخضر فاتح</button>
-<button data-c="navy"><i style="background:#1f3055"></i>كحلي</button>
-<button data-c="blue"><i style="background:#3d6fa8"></i>أزرق</button>
-<button data-c="red"><i style="background:#9e2b25"></i>أحمر</button>
-<button data-c="pink"><i style="background:#d8a0a3"></i>وردي</button>
-<button data-c="purple"><i style="background:#6a4a86"></i>بنفسجي</button>
-<button data-c="mustard"><i style="background:#c99a2e"></i>خردلي</button>
-</div>
+<section class="colors"><div class="cur">اللون: <b id="cname">بيج</b></div>
+<div class="row"><span>هادية</span><button data-c="white" data-n="أبيض" title="أبيض" aria-label="أبيض" style="--c:#ebe8e1"></button><button data-c="cream" data-n="سكري" title="سكري" aria-label="سكري" style="--c:#e6d5ae"></button><button class="on" data-c="beige" data-n="بيج" title="بيج" aria-label="بيج" style="--c:#c9b79c"></button><button data-c="silver" data-n="رمادي فاتح" title="رمادي فاتح" aria-label="رمادي فاتح" style="--c:#a9abae"></button><button data-c="gray" data-n="رمادي" title="رمادي" aria-label="رمادي" style="--c:#55585e"></button><button data-c="black" data-n="أسود" title="أسود" aria-label="أسود" style="--c:#1f1f21"></button></div>
+<div class="row"><span>طبيعية</span><button data-c="camel" data-n="جملي" title="جملي" aria-label="جملي" style="--c:#b07d46"></button><button data-c="brown" data-n="بني" title="بني" aria-label="بني" style="--c:#5b3a26"></button><button data-c="mustard" data-n="خردلي" title="خردلي" aria-label="خردلي" style="--c:#c99a2e"></button><button data-c="sage" data-n="أخضر فاتح" title="أخضر فاتح" aria-label="أخضر فاتح" style="--c:#93a88a"></button><button data-c="green" data-n="زيتي" title="زيتي" aria-label="زيتي" style="--c:#2f5d4a"></button></div>
+<div class="row"><span>جريئة</span><button data-c="pink" data-n="وردي" title="وردي" aria-label="وردي" style="--c:#d8a0a3"></button><button data-c="red" data-n="أحمر" title="أحمر" aria-label="أحمر" style="--c:#9e2b25"></button><button data-c="purple" data-n="بنفسجي" title="بنفسجي" aria-label="بنفسجي" style="--c:#6a4a86"></button><button data-c="blue" data-n="أزرق" title="أزرق" aria-label="أزرق" style="--c:#3d6fa8"></button><button data-c="navy" data-n="كحلي" title="كحلي" aria-label="كحلي" style="--c:#1f3055"></button></div>
+</section>
 <dl><div><dt>العرض</dt><dd>220 سم</dd></div><div><dt>العمق</dt><dd>92 سم</dd></div><div><dt>المقاعد</dt><dd>3</dd></div></dl>
 <a class="wa" href="https://wa.me/966508928219?text=%D8%A3%D8%A8%D9%8A%20%D9%88%D8%A7%D9%82%D8%B9%20%D9%85%D8%B9%D8%B2%D8%B2%20%D9%84%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA%20%D9%85%D8%AD%D9%84%D9%8A">أبي هذا لمنتجات محلي</a>
 <footer>تصميم خدمات الإنترنت الشاملة<br>khadamatshamila.com · 0508928219</footer>
@@ -65,6 +55,7 @@ footer{text-align:center;font-size:12px;color:#7b6e5c;margin-top:12px;line-heigh
 const mv=document.getElementById('mv');
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
  mv.src='sofa-'+b.dataset.c+'.glb';
+ document.getElementById('cname').textContent=b.dataset.n;
  document.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x==b));
 });
 const cam=document.getElementById('cam'),vid=document.getElementById('vid'),stage=document.getElementById('stage');
