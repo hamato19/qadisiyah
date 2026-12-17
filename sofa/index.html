@@ -14,10 +14,10 @@ header{display:flex;justify-content:space-between;align-items:baseline}
 h1{font-size:22px;margin:0} header span{font-size:13px;color:#7b6e5c}
 model-viewer{width:100%;flex:1;min-height:340px;margin:12px 0;border-radius:24px;background:radial-gradient(circle at 50% 35%,#fff,#e6dccb)}
 .ar{position:absolute;left:14px;right:14px;bottom:14px;border:0;border-radius:999px;padding:14px;background:#2a241c;color:#fff;font:700 17px Tajawal,system-ui}
-.colors{display:flex;gap:10px;justify-content:center}
-.colors button{display:flex;align-items:center;gap:7px;border:1.5px solid transparent;border-radius:999px;padding:8px 13px;background:#fff;font:500 14px Tajawal,system-ui;color:inherit}
+.colors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.colors button{display:flex;flex-direction:column;align-items:center;gap:5px;border:1.5px solid transparent;border-radius:14px;padding:8px 3px;background:#fff;font:500 12px Tajawal,system-ui;color:inherit}
 .colors button.on{border-color:#2a241c}
-.colors i{width:20px;height:20px;border-radius:50%}
+.colors i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
 dl{display:flex;justify-content:space-around;margin:16px 0;text-align:center}
 dt{font-size:12px;color:#7b6e5c} dd{margin:2px 0 0;font-weight:700}
 .wa{display:block;text-align:center;text-decoration:none;border-radius:999px;padding:14px;background:#1f9d55;color:#fff;font-weight:700}
@@ -32,8 +32,21 @@ footer{text-align:center;font-size:12px;color:#7b6e5c;margin-top:12px;line-heigh
 </model-viewer>
 <div class="colors">
 <button class="on" data-c="beige"><i style="background:#c9b79c"></i>بيج</button>
-<button data-c="green"><i style="background:#2f5d4a"></i>زيتي</button>
+<button data-c="white"><i style="background:#ebe8e1"></i>أبيض</button>
+<button data-c="cream"><i style="background:#e6d5ae"></i>سكري</button>
 <button data-c="gray"><i style="background:#55585e"></i>رمادي</button>
+<button data-c="silver"><i style="background:#a9abae"></i>رمادي فاتح</button>
+<button data-c="black"><i style="background:#1f1f21"></i>أسود</button>
+<button data-c="brown"><i style="background:#5b3a26"></i>بني</button>
+<button data-c="camel"><i style="background:#b07d46"></i>جملي</button>
+<button data-c="green"><i style="background:#2f5d4a"></i>زيتي</button>
+<button data-c="sage"><i style="background:#93a88a"></i>أخضر فاتح</button>
+<button data-c="navy"><i style="background:#1f3055"></i>كحلي</button>
+<button data-c="blue"><i style="background:#3d6fa8"></i>أزرق</button>
+<button data-c="red"><i style="background:#9e2b25"></i>أحمر</button>
+<button data-c="pink"><i style="background:#d8a0a3"></i>وردي</button>
+<button data-c="purple"><i style="background:#6a4a86"></i>بنفسجي</button>
+<button data-c="mustard"><i style="background:#c99a2e"></i>خردلي</button>
 </div>
 <dl><div><dt>العرض</dt><dd>220 سم</dd></div><div><dt>العمق</dt><dd>92 سم</dd></div><div><dt>المقاعد</dt><dd>3</dd></div></dl>
 <a class="wa" href="https://wa.me/966508928219?text=%D8%A3%D8%A8%D9%8A%20%D9%88%D8%A7%D9%82%D8%B9%20%D9%85%D8%B9%D8%B2%D8%B2%20%D9%84%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA%20%D9%85%D8%AD%D9%84%D9%8A">أبي هذا لمنتجات محلي</a>
