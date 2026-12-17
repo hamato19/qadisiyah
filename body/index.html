@@ -12,7 +12,7 @@ header,#chips,#bar,#layers{z-index:2}
 #layers{position:fixed;left:0;right:0;top:calc(64px + env(safe-area-inset-top));display:flex;gap:7px;justify-content:center}#layers button{padding:7px 13px;font-size:13px}
 header{position:fixed;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 12px 6px;text-align:center;pointer-events:none}
 h1{font-size:19px}header p{font-size:12px;opacity:.75;margin-top:3px}
-#chips{position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;gap:7px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
+#chips{display:none!important;position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;gap:7px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
 button{border:1px solid #ffffff30;background:#0b1626cc;color:#fff;border-radius:99px;padding:9px 14px;font-size:14px;white-space:nowrap}
 #bar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
 #bar button{flex:1;padding:12px 6px}#ar{background:#1a8f5f!important}
@@ -25,7 +25,7 @@ button{border:1px solid #ffffff30;background:#0b1626cc;color:#fff;border-radius:
 <header><h1>جسم الإنسان</h1><p>اضغط على أي عضو • اسحب للتدوير • إصبعين للتكبير</p></header>
 <div id="layers"></div><div id="chips"></div>
 <div id="bar"><button id="ar">📷 الواقع المعزز</button><button id="focus">❤️ القلب لوحده</button></div>
-<div id="card"><h2></h2><ul></ul><div class="q"></div><div class="row"><button id="say">🔊 اسمع</button><button id="close">إغلاق</button></div></div>
+<div id="card"><h2></h2><ul></ul><div class="q"></div><div class="row"><button id="say">🔊 عيد</button><button id="close">إغلاق</button></div></div>
 <script>
 const D={
 brain:{n:'🧠 المخ',f:['مركز التحكم في الجسم','وزنه عند البالغ حوالي 1.4 كيلو','فيه قرابة 86 مليار خلية عصبية','مسؤول عن التفكير والذاكرة والحركة والحواس'],q:'سؤال للطلاب: لماذا تحميه الجمجمة؟'},
@@ -113,11 +113,37 @@ function show(k){sel=k;const d=D[k];card.querySelector('h2').textContent=d.n;
  card.querySelector('ul').replaceChildren(...d.f.map(t=>Object.assign(document.createElement('li'),{textContent:t})));
  card.querySelector('.q').textContent=d.q;card.style.display='block';spin=false;
  for(const j in O)O[j].traverse(o=>{if(o.isMesh){o.material.transparent=j!==k;o.material.opacity=j===k?1:.28}});
- speechSynthesis&&speechSynthesis.cancel()}
+ speak(k)}
 function hide(){sel=null;card.style.display='none';window.speechSynthesis&&speechSynthesis.cancel();
  for(const j in O)O[j].traverse(o=>{if(o.isMesh){o.material.transparent=false;o.material.opacity=1}})}
 $('close').onclick=hide;
-$('say').onclick=()=>{const d=D[sel],u=new SpeechSynthesisUtterance(d.n.replace(/^\S+ /,'')+'. '+d.f.join('. '));u.lang='ar-SA';speechSynthesis.cancel();speechSynthesis.speak(u)};
+const SAY={
+brain:'هذا المخ، هو اللي يتحكم بجسمك كله. وزنه تقريباً كيلو وربع أو أكثر شوي، وفيه حوالي ستة وثمانين مليار خلية. فيه تفكر وتتذكر وتتحرك.',
+heart:'هذا القلب، مضخة قد قبضة يدك تقريباً. فيه أربع حجرات، ويدق من ستين لين مية دقة بالدقيقة، ويضخ حوالي خمسة لتر دم.',
+lungs:'هذي الرئتين، تاخذ لك الأكسجين وتطلع ثاني أكسيد الكربون. اليمين فيها ثلاث فصوص، واليسار فصين بس.',
+liver:'هذا الكبد، أكبر عضو داخل جسمك. ينظف الدم من السموم، ويسوي العصارة اللي تهضم الدهون.',
+stomach:'هذي المعدة، تخلط أكلك وتهضمه بحمض قوي وإنزيمات، وفيها غشاء يحميها من حمضها.',
+kidneys:'هذي الكلى، تصفي دمك وتسوي البول. تصفي تقريباً مية وثمانين لتر باليوم، عشان كذا اشرب موية.',
+gut:'هذي الأمعاء. الدقيقة طولها حوالي ستة متر وتمتص أغلب الغذا، والغليظة تمتص الموية وتجمع الفضلات.',
+esophagus:'هذا المريء، أنبوب طوله تقريباً خمسة وعشرين سانتي، ينزل أكلك من حلقك لين المعدة.',
+pancreas:'هذا البنكرياس، مكانه ورا المعدة. يطلع إنزيمات للهضم، ويطلع الإنسولين اللي يضبط السكر بدمك.',
+gall:'هذي المرارة، كيس صغير تحت الكبد، تخزن العصارة الصفرا وتطلعها إذا أكلت شي فيه دهون.',
+spleen:'هذا الطحال، مكانه يسار بطنك. يشيل خلايا الدم القديمة، ويساعد مناعتك.',
+bladder:'هذي المثانة، يتجمع فيها البول اللي يجيها من الكلى، وتشيل تقريباً نص لتر.',
+skull:'هذي الجمجمة، تحمي مخك. فيها اثنين وعشرين عظمة، والفك اللي تحت هو اللي يتحرك.',
+spine:'هذا العمود الفقري، تقريباً ثلاث وثلاثين فقرة. يسندك ويحمي الحبل الشوكي، فلا تثقل شنطتك.',
+ribs:'هذا القفص الصدري، أربعة وعشرين ضلع، يحمي قلبك ورئتينك ويتحرك وأنت تتنفس.',
+pelvis:'هذا الحوض، يربط ظهرك برجولك، ويشيل وزن جسمك من فوق، ويحمي أعضاء أسفل البطن.',
+arm:'هذي عظام الذراع. فوق عظمة العضد، وبالساعد عظمتين، الكعبرة والزند.',
+hand:'هذي اليد، فيها سبع وعشرين عظمة. وإبهامك هو اللي يخليك تمسك الأشياء زين.',
+femur:'هذا عظم الفخذ، أطول وأقوى عظمة بجسمك. يمتد من الحوض لين الركبة.',
+shin:'هذي عظام الساق. القصبة هي الكبيرة وهي اللي تشيل وزنك، والشظية رفيعة وعلى جنب.',
+foot:'هذي القدم، فيها ست وعشرين عظمة، وقوسها يمتص الصدمات ويخليك تتوازن وأنت تمشي.'};
+function speak(k){if(!window.speechSynthesis)return;speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(SAY[k]),vs=speechSynthesis.getVoices(),n=x=>x.lang.replace('_','-').toLowerCase();
+ const v=vs.find(x=>n(x).startsWith('ar-sa'))||vs.find(x=>n(x).startsWith('ar'));if(v)u.voice=v;u.lang='ar-SA';speechSynthesis.speak(u)}
+if(window.speechSynthesis)speechSynthesis.getVoices();
+$('say').onclick=()=>speak(sel);
 for(const k in D){const b=document.createElement('button');b.textContent=D[k].n;b.dataset.k=k;b.onclick=()=>{if(solo)setLayer(layer);show(k)};$('chips').append(b)}
 for(const[l,t]of[['all','الكل'],['bones','🦴 العظام'],['organs','🫀 الأعضاء']]){const b=document.createElement('button');b.textContent=t;b.dataset.l=l;b.onclick=()=>setLayer(l);$('layers').append(b)}
 setLayer('all');
