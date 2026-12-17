@@ -22,14 +22,23 @@ dl{display:flex;justify-content:space-around;margin:16px 0;text-align:center}
 dt{font-size:12px;color:#7b6e5c} dd{margin:2px 0 0;font-weight:700}
 .wa{display:block;text-align:center;text-decoration:none;border-radius:999px;padding:14px;background:#1f9d55;color:#fff;font-weight:700}
 footer{text-align:center;font-size:12px;color:#7b6e5c;margin-top:12px;line-height:1.7}
+.stage{position:relative;display:flex;flex-direction:column;flex:1}
+.stage video{position:absolute;left:0;right:0;top:12px;bottom:12px;width:100%;height:calc(100% - 24px);object-fit:cover;border-radius:24px;background:#000}
+.stage video[hidden]{display:none}
+.stage model-viewer{position:relative}
+.stage.live model-viewer{background:transparent;--poster-color:transparent}
+.cam{display:block;width:100%;margin-bottom:12px;border:0;border-radius:999px;padding:12px;background:#2a241c;color:#fff;font:700 16px Tajawal,system-ui;cursor:pointer}
+.cam[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
 <header><h1>شوفها في بيتك 🛋️</h1><span>نموذج تجريبي</span></header>
+<div class="stage" id="stage"><video id="vid" muted playsinline hidden></video>
 <model-viewer id="mv" src="sofa-beige.glb" alt="كنبة ثلاثة مقاعد" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="fixed" camera-controls auto-rotate shadow-intensity="1" camera-orbit="25deg 72deg auto" touch-action="pan-y">
 <button class="ar" slot="ar-button">📷 حطها في غرفتك</button>
-</model-viewer>
+</model-viewer></div>
+<button class="cam" id="cam">📷 جربها بكاميرا اللابتوب</button>
 <div class="colors">
 <button class="on" data-c="beige"><i style="background:#c9b79c"></i>بيج</button>
 <button data-c="white"><i style="background:#ebe8e1"></i>أبيض</button>
@@ -58,6 +67,19 @@ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
  mv.src='sofa-'+b.dataset.c+'.glb';
  document.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x==b));
 });
+const cam=document.getElementById('cam'),vid=document.getElementById('vid'),stage=document.getElementById('stage');
+let stream=null;
+cam.hidden=matchMedia('(pointer:coarse)').matches;
+function camOff(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;vid.hidden=true;vid.srcObject=null;stage.classList.remove('live');mv.autoRotate=true;mv.setAttribute('shadow-intensity','1')}
+cam.onclick=async()=>{
+ if(stream){camOff();cam.textContent='📷 جربها بكاميرا اللابتوب';return}
+ cam.disabled=true;
+ try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+  vid.srcObject=stream;vid.hidden=false;await vid.play();
+  stage.classList.add('live');mv.autoRotate=false;
+  cam.textContent='✕ إغلاق الكاميرا';
+ }catch(e){camOff();cam.textContent=e.name=='NotAllowedError'?'اسمح للكاميرا من المتصفح وجرب مرة ثانية':e.name=='NotReadableError'?'الكاميرا مستخدمة في برنامج ثاني، سكره وجرب':'ما لقيت كاميرا شغالة، جرب مرة ثانية'}
+ cam.disabled=false};
 </script>
 </body>
 </html>
