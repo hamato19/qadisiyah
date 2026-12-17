@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>جسم الإنسان بالواقع المعزز</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,"Noto Sans Arabic",sans-serif}
+html,body{height:100%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#17365a,#060d18);color:#fff}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+canvas{position:fixed;inset:0;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 12px 6px;text-align:center;pointer-events:none}
+h1{font-size:19px}header p{font-size:12px;opacity:.75;margin-top:3px}
+#chips{position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;gap:7px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}
+button{border:1px solid #ffffff30;background:#0b1626cc;color:#fff;border-radius:99px;padding:9px 14px;font-size:14px;white-space:nowrap}
+#bar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
+#bar button{flex:1;padding:12px 6px}#ar{background:#1a8f5f!important}
+#card{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:#fff;color:#14202e;border-radius:20px;padding:16px;display:none;z-index:5;max-height:46%;overflow:auto}
+#card h2{font-size:21px;margin-bottom:8px}#card li{font-size:15px;line-height:1.75}#card ul{padding-right:18px}
+#card .q{margin-top:10px;background:#fff4d6;border-radius:12px;padding:10px;font-size:14px;line-height:1.7}
+#card .row{display:flex;gap:8px;margin-top:12px}#card button{flex:1;background:#14202e}
+</style></head><body>
+<video id="cam" playsinline muted></video>
+<header><h1>جسم الإنسان</h1><p>اضغط على أي عضو • اسحب للتدوير • إصبعين للتكبير</p></header>
+<div id="chips"></div>
+<div id="bar"><button id="ar">📷 الواقع المعزز</button><button id="focus">❤️ القلب لوحده</button></div>
+<div id="card"><h2></h2><ul></ul><div class="q"></div><div class="row"><button id="say">🔊 اسمع</button><button id="close">إغلاق</button></div></div>
+<script>
+const D={
+brain:{n:'🧠 المخ',f:['مركز التحكم في الجسم','وزنه عند البالغ حوالي 1.4 كيلو','فيه قرابة 86 مليار خلية عصبية','مسؤول عن التفكير والذاكرة والحركة والحواس'],q:'سؤال للطلاب: لماذا تحميه الجمجمة؟'},
+heart:{n:'❤️ القلب',f:['مضخة عضلية بحجم قبضة اليد تقريباً','فيه أربع حجرات: أذينان وبطينان','ينبض 60 إلى 100 مرة في الدقيقة عند البالغ','يضخ حوالي 5 لترات دم في الدقيقة'],q:'نشاط: قس نبضك، ثم اقفز دقيقة وقسه مرة ثانية. وش تغير؟'},
+lungs:{n:'🫁 الرئتان',f:['تدخلان الأكسجين إلى الدم وتخرجان ثاني أكسيد الكربون','اليمنى ثلاثة فصوص واليسرى فصان','فيهما مئات الملايين من الحويصلات الهوائية','نتنفس 12 إلى 20 مرة في الدقيقة'],q:'سؤال: لماذا الرئة اليسرى أصغر؟'},
+liver:{n:'🟤 الكبد',f:['أكبر عضو داخلي، حوالي 1.5 كيلو','ينقي الدم من السموم','يصنع العصارة الصفراء لهضم الدهون','يستطيع تجديد جزء كبير منه'],q:'سؤال: أين يقع الكبد، يمين الجسم أم يساره؟'},
+stomach:{n:'🍽️ المعدة',f:['كيس عضلي يخلط الطعام ويهضمه','تفرز حمضاً قوياً وإنزيمات','تتسع لحوالي لتر أو أكثر','يحميها غشاء مخاطي من حمضها'],q:'سؤال: لماذا لا تهضم المعدة نفسها؟'},
+kidneys:{n:'🫘 الكليتان',f:['تصفيان الدم وتصنعان البول','تصفيان حوالي 180 لتراً في اليوم','في كل كلية قرابة مليون وحدة تصفية (نفرون)','تنظمان الماء والأملاح وضغط الدم'],q:'سؤال: ماذا يحدث إذا قل شربنا للماء؟'},
+gut:{n:'🌀 الأمعاء',f:['الأمعاء الدقيقة طولها حوالي 6 أمتار','تمتص معظم الغذاء','الأمعاء الغليظة حوالي 1.5 متر','الغليظة تمتص الماء وتجمع الفضلات'],q:'نشاط: قيسوا 6 أمتار بحبل داخل الفصل!'}};
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+const S=new THREE.Scene,C=new THREE.PerspectiveCamera(38,1,.1,100);C.position.set(0,0,9.2);
+S.add(new THREE.HemisphereLight(0xffffff,0x445566,.85));const L=new THREE.DirectionalLight(0xffffff,.75);L.position.set(3,5,6);S.add(L);
+const G=new THREE.Group;S.add(G);const O={},skin=new THREE.Group;G.add(skin);
+const M=(c,o)=>new THREE.MeshPhongMaterial(Object.assign({color:c,shininess:45},o||{}));
+const sm=M(0x8fd4ff,{transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
+function ell(p,m,r,pos,rz){const e=new THREE.Mesh(new THREE.SphereGeometry(1,40,28),m);e.scale.set(...r);e.position.set(...pos);e.rotation.z=rz||0;p.add(e);return e}
+function tube(p,m,pts,r,n){const e=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a))),n||60,r,12),m);p.add(e);return e}
+ell(skin,sm,[.52,.66,.55],[0,2.65,0]);ell(skin,sm,[.2,.3,.22],[0,1.95,0]);ell(skin,sm,[1.02,1.5,.58],[0,.5,0]);ell(skin,sm,[.9,.65,.55],[0,-.95,0]);
+for(const s of[-1,1]){tube(skin,sm,[[s*.95,1.6,0],[s*1.35,.6,0],[s*1.55,-.8,0]],.23,30);tube(skin,sm,[[s*.45,-1.3,0],[s*.52,-2.3,0],[s*.56,-3.35,0]],.31,30)}
+function organ(k,pos){const g=new THREE.Group;g.position.set(...pos);g.userData.k=k;G.add(g);O[k]=g;return g}
+let g=organ('brain',[0,2.82,0]),m=M(0xf2a6b5);
+for(const s of[-1,1]){ell(g,m,[.23,.31,.43],[s*.2,0,0]);for(let i=0;i<5;i++){const z=-.3+i*.15,w=Math.sqrt(1-(z/.45)**2);tube(g,M(0xd87f92),[[s*.04,.3*w,z],[s*.3,.27*w,z+.04],[s*.43,0,z]],.022,16)}}
+g=organ('lungs',[0,1.0,0]);m=M(0xf08a8a);ell(g,m,[.37,.72,.34],[-.52,0,0],-.1);ell(g,m,[.32,.66,.32],[.55,.03,0],.1);
+tube(g,M(0xdde8f0),[[0,1.05,.02],[0,.55,.02],[0,.3,.02],[-.3,.08,.05]],.07,30);tube(g,M(0xdde8f0),[[0,.35,.02],[.33,.08,.05]],.065,20);
+g=organ('heart',[.1,.78,.38]);m=M(0xd7263d,{shininess:80,emissive:0x330000});
+ell(g,m,[.25,.36,.24],[.04,-.06,0],.55);ell(g,m,[.17,.17,.17],[-.13,.21,0]);ell(g,m,[.15,.15,.15],[.15,.24,-.02]);
+tube(g,M(0xe0525f),[[.02,.2,0],[0,.52,0],[.2,.62,-.05],[.33,.4,-.1]],.075,30);tube(g,M(0x3b6fd1),[[-.16,.2,0],[-.2,.45,.02],[-.2,.66,0]],.07,20);
+g=organ('liver',[-.34,-.02,.2]);m=M(0x8a3b22);ell(g,m,[.55,.28,.3],[0,0,0],.12);ell(g,m,[.33,.19,.24],[.45,.04,.04],.2);
+g=organ('stomach',[.43,-.24,.26]);m=M(0xf0a23b);tube(g,m,[[-.08,.42,0],[.12,.22,0],[.22,-.02,0],[.02,-.22,.02],[-.27,-.25,.03]],.17,40);ell(g,m,[.25,.31,.2],[.14,.04,0],-.5);
+g=organ('kidneys',[0,-.45,-.28]);m=M(0x9c4f96);for(const s of[-1,1]){ell(g,m,[.17,.3,.14],[s*.55,s<0?-.08:.02,0],s*.2);tube(g,M(0xe8d27a),[[s*.45,-.05,0],[s*.25,-.5,.05],[s*.12,-.95,.1]],.03,24)}
+g=organ('gut',[0,-.98,.24]);
+{const p=[];for(let i=0;i<=90;i++){const t=i/90;p.push([.43*Math.sin(t*Math.PI*9),.33-t*.7,.08*Math.cos(t*Math.PI*9)])}tube(g,M(0xf7b7a3),p,.095,300)}
+tube(g,M(0xc97b63),[[-.62,-.42,0],[-.68,.05,0],[-.6,.45,0],[0,.52,.05],[.6,.45,0],[.68,.05,0],[.6,-.42,0],[.2,-.58,0]],.14,70);
+const cv=R.domElement,ray=new THREE.Raycaster,pts=new Map;let sel=null,solo=false,zoom=1,moved=0,d0=0,spin=true;
+function fit(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.position.z=Math.max(12.6,5.6/C.aspect);C.updateProjectionMatrix()}
+addEventListener('resize',fit);fit();
+const card=document.getElementById('card'),$=id=>document.getElementById(id);
+function show(k){sel=k;const d=D[k];card.querySelector('h2').textContent=d.n;
+ card.querySelector('ul').replaceChildren(...d.f.map(t=>Object.assign(document.createElement('li'),{textContent:t})));
+ card.querySelector('.q').textContent=d.q;card.style.display='block';spin=false;
+ for(const j in O)O[j].traverse(o=>{if(o.isMesh){o.material.transparent=j!==k;o.material.opacity=j===k?1:.28}});
+ speechSynthesis&&speechSynthesis.cancel()}
+function hide(){sel=null;card.style.display='none';window.speechSynthesis&&speechSynthesis.cancel();
+ for(const j in O)O[j].traverse(o=>{if(o.isMesh){o.material.transparent=false;o.material.opacity=1}})}
+$('close').onclick=hide;
+$('say').onclick=()=>{const d=D[sel],u=new SpeechSynthesisUtterance(d.n.replace(/^\S+ /,'')+'. '+d.f.join('. '));u.lang='ar-SA';speechSynthesis.cancel();speechSynthesis.speak(u)};
+for(const k in D){const b=document.createElement('button');b.textContent=D[k].n;b.onclick=()=>show(k);$('chips').append(b)}
+$('focus').onclick=()=>{solo=!solo;skin.visible=!solo;for(const k in O)O[k].visible=!solo||k=='heart';
+ $('focus').textContent=solo?'🧍 الجسم كامل':'❤️ القلب لوحده';if(solo)show('heart');else hide()};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=pts.size>1?99:0;d0=0;spin=false};
+cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d0)zoom=Math.min(3,Math.max(.4,zoom*d/d0));d0=d}
+ else{moved+=Math.abs(dx)+Math.abs(dy);G.rotation.y+=dx*.008;G.rotation.x=Math.min(.7,Math.max(-.7,G.rotation.x+dy*.004))}};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);d0=0;if(e.type!='pointerup'||moved>8)return;
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},C);
+ const h=ray.intersectObjects(Object.values(O).filter(o=>o.visible),true)[0];if(h)show(h.object.parent.userData.k);else hide()};
+let stream=null;const v=$('cam');
+$('ar').onclick=async()=>{const b=$('ar');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;v.style.display='none';b.textContent='📷 الواقع المعزز';return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});v.srcObject=stream;v.style.display='block';await v.play();b.textContent='✕ إيقاف الكاميرا'}
+ catch(e){b.textContent='اسمح بالكاميرا من المتصفح'}};
+(function loop(t){requestAnimationFrame(loop);t/=1000;if(spin)G.rotation.y=Math.sin(t*.5)*.5;
+ const b=(t%.9)/.9,beat=1+.12*Math.exp(-((b-.1)**2)/.004)+.07*Math.exp(-((b-.32)**2)/.004);
+ O.heart.scale.setScalar(beat*(solo?2.3:1));O.heart.position.set(solo?0:.1,solo?.3:.78,solo?0:.38);
+ O.lungs.scale.setScalar(1+.035*Math.sin(t*1.6));
+ G.scale.setScalar(zoom);G.position.y=card.style.display=='block'?(solo?1:1.7):.15;R.render(S,C)})(0);
+</script></body></html>
